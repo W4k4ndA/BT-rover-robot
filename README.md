@@ -41,10 +41,14 @@ Sistema completo de robótica móvil compuesto por una **aplicación móvil Andr
 
 ## 🔌 Esquema de conexiones (Hardware)
 
+<p align="center">
+  <img src="circuit/bt-rover-robot.png" alt="Esquema de conexiones ESP32-WROOM-32, puente H L298N, motores TT y divisor de batería" width="800" />
+</p>
+
 | Función | Pin ESP32-WROOM-32 | Tipo / Canal LEDC | Pin Puente H (L298N) |
 | :--- | :---: | :---: | :--- |
-| 🛞 Motor Derecho Dirección A | `D13` (`GPIO 13`) | Digital `OUTPUT` | `IN1` |
-| 🛞 Motor Derecho Dirección B | `D12` (`GPIO 12`) | Digital `OUTPUT` | `IN2` |
+| 🛞 Motor Derecho Dirección A | `D12` (`GPIO 12`) | Digital `OUTPUT` | `IN1` |
+| 🛞 Motor Derecho Dirección B | `D13` (`GPIO 13`) | Digital `OUTPUT` | `IN2` |
 | ⚡ Motor Derecho Velocidad | `D26` (`GPIO 26`) | PWM Canal `0` (`LEDC`) | `ENA` *(retirar jumper)* |
 | 🛞 Motor Izquierdo Dirección A | `D14` (`GPIO 14`) | Digital `OUTPUT` | `IN3` |
 | 🛞 Motor Izquierdo Dirección B | `D27` (`GPIO 27`) | Digital `OUTPUT` | `IN4` |
@@ -52,13 +56,44 @@ Sistema completo de robótica móvil compuesto por una **aplicación móvil Andr
 | 🔋 Sensor Batería (Divisor `100kΩ / 47kΩ`) | `D34` (`GPIO 34`) | `ADC1_CH6` | Punto medio del divisor resistivo |
 | 💡 LED Estado Bluetooth | `D2` (`GPIO 2`) | Digital `OUTPUT` | LED integrado en la placa DevKit |
 
-> \* **Nota para L298N:** Retira los *jumpers* de `ENA` y `ENB` para conectar allí `D26` y `D25` respectivamente. Recuerda **unir las tierras (GND)** de la batería de motores, el puente H y el ESP32. Si al programar el ESP32 por USB con `D12` conectado aparece un error de flasheo, desconecta `IN2` (`D12`) momentáneamente mientras cargas el código.
+> \* **Nota para L298N:** Retira los *jumpers* de `ENA` y `ENB` para conectar allí `D26` y `D25` respectivamente. Recuerda **unir las tierras (GND)** de la batería de motores, el puente H y el ESP32. Si al programar el ESP32 por USB con `D12` conectado aparece un error de flasheo, desconecta `IN1` (`D12`) momentáneamente mientras cargas el código.
 
 ---
 
 ## 🚀 Cómo se usa (Paso a paso)
 
-### Paso 1: Cargar el firmware en el ESP32 con PlatformIO
+### Paso 1: Cargar el firmware en el ESP32
+
+Puedes subir el código (`firmware_esp32/src/main.cpp`) usando **Arduino IDE** o **PlatformIO**:
+
+#### Opción A: Con Arduino IDE (paso a paso)
+1. **Preparar el sketch `.ino`:**
+   - Crea una carpeta en tu computadora llamada **`ESP32_Rover`**.
+   - Copia el archivo `firmware_esp32/src/main.cpp` dentro de esa carpeta y **renómbralo a `ESP32_Rover.ino`** *(Arduino IDE exige que el archivo `.ino` esté dentro de una carpeta con el mismo nombre)*.
+   - Abre `ESP32_Rover.ino` haciendo doble clic o desde **Archivo → Abrir**.
+   - *(No necesitas instalar librerías externas: `BluetoothSerial.h` y `Preferences.h` ya vienen incluidas en el paquete de ESP32).*
+2. **Instalar el soporte para placas ESP32 (solo la primera vez):**
+   - Abre **Archivo → Preferencias** *(en macOS: **Arduino IDE → Settings**)*.
+   - En el campo **URLs adicionales de gestor de placas**, pega la siguiente URL y haz clic en **Aceptar**:
+     ```text
+     https://espressif.github.io/arduino-esp32/package_esp32_index.json
+     ```
+   - Abre **Herramientas → Placa → Gestor de tarjetas** (ícono de placa en la barra lateral izquierda), busca **`esp32` by Espressif Systems** e instálala *(el firmware es compatible tanto con la versión 2.x como con la 3.x)*.
+3. **Seleccionar placa y puerto USB:**
+   - Conecta tu **ESP32-WROOM-32** a la computadora con un cable USB de datos.
+   - En **Herramientas → Placa**, elige **`ESP32 Dev Module`**.
+   - En **Herramientas → Puerto**, selecciona el puerto serie correspondiente (`COMx` en Windows, `/dev/ttyUSB0` o `/dev/cu.usbserial-*` en Linux/macOS).
+   - *(Opcional)* En **Herramientas → Upload Speed**, puedes usar `921600` (o bajarlo a `115200` si falla la subida).
+4. **Compilar y subir el código:**
+   - Pulsa el botón **Subir** (ícono de flecha `→` en la parte superior izquierda).
+   - Si en la consola inferior aparece `Connecting........_____.....`, mantén presionado el botón **`BOOT`** de la placa ESP32 durante 1–2 segundos hasta que comience a escribir (`Writing at 0x00010000...`) y luego suéltalo.
+   - Si el ESP32 ya está conectado al circuito y falla la carga, desconecta temporalmente el cable del pin **`D12` (`GPIO 12`)** mientras subes el programa y vuelve a conectarlo al terminar.
+5. **Comprobar en el Monitor Serie:**
+   - Abre **Herramientas → Monitor Serie** (ícono de lupa arriba a la derecha) y ajusta la velocidad a **`115200 baud`**.
+   - Presiona el botón **`EN` / `RST`** del ESP32 y verifica que aparezcan los mensajes:
+     `[BT] Listo. Empareja y conecta a "ESP32_ROVER"` y `[LEDC] 2 canales (ENA/ENB) @ 2000 Hz, 10 bits (duty max = 1023)`.
+
+#### Opción B: Con PlatformIO
 1. Abre la carpeta `firmware_esp32/` en **VS Code con PlatformIO** (o usa la CLI `pio`).
 2. Conecta tu placa **ESP32-WROOM-32** por USB y ejecuta:
    ```bash
@@ -67,7 +102,7 @@ Sistema completo de robótica móvil compuesto por una **aplicación móvil Andr
    pio device monitor
    ```
 3. Verifica en el monitor serial que aparezca:
-   `[BT] Listo. Empareja y conecta a "ESP32_ROVER"` y `[LEDC] 2 canales (ENA/ENB) @ 2000 Hz, 10 bits`.
+   `[BT] Listo. Empareja y conecta a "ESP32_ROVER"` y `[LEDC] 2 canales (ENA/ENB) @ 2000 Hz, 10 bits (duty max = 1023)`.
 
 ### Paso 2: Instalar (o compilar) la App Android
 La aplicación ya se encuentra compilada y lista para instalar:
