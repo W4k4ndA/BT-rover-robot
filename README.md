@@ -60,6 +60,73 @@ Sistema completo de robótica móvil compuesto por una **aplicación móvil Andr
 
 ---
 
+## 🛠️ Secuencia de armado del robot (Chasis en caja PVC)
+
+Este montaje utiliza una **caja eléctrica de paso en PVC con tapa atornillable** como chasis compacto y protector para toda la electrónica.
+
+**Materiales mecánicos adicionales:** 1 caja de paso cuadrada de PVC, 4 cinchos/precintos plásticos (*zip ties*), 2 motorreductores TT con sus ruedas y 1 portapilas `2×18650` con interruptor deslizante integrado.
+
+### 1. Perforar los laterales y fijar los motorreductores TT
+- Abre el troquel circular trasero de la caja (servirá más adelante para acceder al interruptor de batería y al puerto USB del ESP32).
+- Haz pequeños orificios en las dos caras laterales para pasar dos cinchos plásticos por motor y un orificio adicional junto a cada motor para introducir su par de cables hacia el interior.
+- Sujeta ambos **motorreductores TT** por fuera de las paredes laterales (simétricos y alineados al mismo nivel) apretando bien los cinchos.
+
+<p align="center">
+  <img src="docs/montaje/paso_1_motores_cinchos.jpg" alt="Paso 1: Perforaciones en caja PVC y motor TT sujeto con cinchos plásticos" width="680" />
+</p>
+
+### 2. Colocar el portapilas 2×18650 y ordenar los cables internos
+- Ubica el **portapilas doble `18650`** en el fondo de la caja.
+- Introduce y deja holgados los cables trenzados de cada motor (por ejemplo, par **azul/blanco** para un lado y **verde/blanco** para el otro) junto con los cables **rojo (`+`)** y **negro (`-`)** del portapilas.
+- *Recomendación:* Deja el interruptor en `OFF` o retira una celda `18650` mientras realizas las conexiones eléctricas.
+
+<p align="center">
+  <img src="docs/montaje/paso_2_bateria_cables.jpg" alt="Paso 2: Vista superior interna con portapilas 18650 y cables de motores" width="680" />
+</p>
+
+### 3. Alinear el interruptor deslizante con la ventana trasera
+- Asegúrate de que el interruptor `ON/OFF` del portapilas quede mirando hacia la perforación circular trasera de la caja para poder encender y apagar el robot sin retirar la tapa.
+
+<p align="center">
+  <img src="docs/montaje/paso_3_interruptor_trasero.jpg" alt="Paso 3: Interruptor deslizante del portapilas accesible desde la abertura trasera" width="680" />
+</p>
+
+### 4. Preparar las puntas y cablear L298N, divisor y ESP32
+- Pela y estaña las puntas de los cables de los motores y de la batería para evitar falsos contactos o hilos sueltos dentro de las borneras.
+- Realiza el cableado completo siguiendo el **Esquema de conexiones** anterior:
+  - Motores a `OUT1/OUT2` y `OUT3/OUT4` del **L298N**.
+  - Alimentación de batería (`12V` y `GND`) al L298N y al **divisor resistivo `100 kΩ / 47 kΩ`** conectado a `D34`.
+  - Señales `D12, D13, D26, D14, D27, D25` y alimentación `5V/VIN + GND` hacia la mini protoboard con el **ESP32-WROOM-32**.
+
+<p align="center">
+  <img src="docs/montaje/paso_4_puntas_cableado.jpg" alt="Paso 4: Puntas de cables preparadas y estañadas listas para conectar al circuito" width="680" />
+</p>
+
+### 5. Acomodar el ESP32 con acceso USB por la ventana trasera
+- Coloca la mini protoboard y el **ESP32-WROOM-32** por encima del portapilas orientando el **conector USB hacia la parte trasera**.
+- Si es necesario, amplía con una muesca la parte superior de la abertura trasera para que el conector USB del ESP32 quede totalmente libre justo sobre el interruptor de batería. Así podrás cargar firmware y depurar por USB sin destapar el robot.
+
+<p align="center">
+  <img src="docs/montaje/paso_5_acceso_usb_esp32.jpg" alt="Paso 5: Acceso trasero al puerto USB del ESP32, protoboard e interruptor" width="680" />
+</p>
+
+### 6. Insertar las ruedas en los ejes TT
+- Presiona las dos ruedas sobre los ejes blancos de los motorreductores hasta el tope, comprobando que giren libremente sin rozar con las paredes de la caja ni con los cinchos.
+
+<p align="center">
+  <img src="docs/montaje/paso_6_ruedas_tt.jpg" alt="Paso 6: Rueda montada sobre el eje del motorreductor TT" width="680" />
+</p>
+
+### 7. Cerrar la tapa superior y realizar la prueba final
+- Cierra la tapa superior de la caja PVC fijándola con tornillos (dos en esquinas diagonales bastan para abrirla rápido cuando lo necesites).
+- *Tip de conducción:* La base lisa de PVC puede deslizar sobre pisos pulidos o puedes agregarle una pequeña rueda loca (*caster*) o patín deslizante al frente. Si al probar con la app alguna rueda gira al revés o los lados quedan invertidos, corrígelo al instante desde el panel de calibración de **ESP32 Rover** sin reabrir el chasis.
+
+<p align="center">
+  <img src="docs/montaje/paso_7_robot_terminado.jpg" alt="Paso 7: Vista frontal y vista trasera del robot terminado con tapa atornillada" width="760" />
+</p>
+
+---
+
 ## 🚀 Cómo se usa (Paso a paso)
 
 ### Paso 1: Cargar el firmware en el ESP32
